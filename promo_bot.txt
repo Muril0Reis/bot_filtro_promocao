@@ -1,0 +1,36 @@
+from telegram import Update
+from telegram.ext import ApplicationBuilder, ContextTypes, MessageHandler, filters
+import asyncio
+
+# === CONFIGURAÇÕES ===
+BOT_TOKEN = "8244783934:AAEHs4j21MFlo8jnX3iHU4teI6gH9NIqX7U"
+CANAL = "@lobaopromo"
+SEU_ID = 8395965510
+KEYWORDS = ["insider", "t-shirt", "camiseta tech"]
+
+# === LÓGICA ===
+async def monitorar(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    if update.channel_post:
+        # Pega o texto da mensagem, ou uma string vazia se não tiver texto (ex: só imagem)
+        msg = update.channel_post.text.lower() if update.channel_post.text else ""
+        
+        # Verifica se alguma palavra-chave está na mensagem
+        if any(k in msg for k in KEYWORDS):
+            texto = f"🔥 Promoção encontrada no {CANAL}:\n\n{update.channel_post.text}"
+            # Envia a mensagem privada para você
+            await context.bot.send_message(chat_id=SEU_ID, text=texto)
+
+def main():
+    # 1. Cria a aplicação
+    app = ApplicationBuilder().token(BOT_TOKEN).build()
+    
+    # 2. Adiciona o monitorador (handler) para mensagens do canal
+    app.add_handler(MessageHandler(filters.UpdateType.CHANNEL_POST, monitorar))
+    
+    print("✅ Bot rodando... monitorando promoções do canal.")
+    
+    # 3. Inicia o polling (sem 'await' e sem 'asyncio.run' aqui dentro)
+    app.run_polling() 
+
+if __name__ == "__main__":
+    main() # <-- Chama a função main, que já tem o app.run_polling()
